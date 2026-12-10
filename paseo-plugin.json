@@ -1,0 +1,15 @@
+{
+  "id": "paseo-handoff",
+  "name": "Handoff",
+  "description": "One-click fork of the current agent session into a new visible session: inherits provider, model, thinking level and permission mode, and pre-fills the recent transcript.",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.20.2"
+  },
+  "translations": {
+    "zh-CN": {
+      "name": "会话交接",
+      "description": "一键把当前会话分叉到一个新的可见会话：继承模型、思考等级与权限模式，并把最近的对话预先填进输入框。"
+    }
+  }
+}
