@@ -1,13 +1,14 @@
 {
   "name": "paseo-handoff",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
     "OVERVIEW.*.md",
     "index.client.ts",
-    "index.client.tsx"
+    "index.client.tsx",
+    "client/"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit"
