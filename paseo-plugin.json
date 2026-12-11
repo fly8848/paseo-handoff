@@ -1,7 +1,7 @@
 {
   "id": "paseo-handoff",
   "name": "Handoff",
-  "description": "One-click fork of the current agent session into a new visible session: inherits provider, model, thinking level and permission mode, and pre-fills the recent transcript.",
+  "description": "One-click fork of the current agent session into a new visible session: inherits provider, model, thinking level and permission mode, and pre-fills the full user/assistant transcript (dropping the previous handoff card).",
   "media": [],
   "requirements": {
     "paseo": ">=0.20.2"

@@ -1,39 +1,33 @@
+import { useState } from "react";
 import type {
   PluginClientContext,
   PluginComposerPillItemProps,
 } from "@getpaseo/plugin/client";
 import { ComposerPill } from "@getpaseo/plugin/client/ui";
+import {
+  buildHandoffCard,
+  collectTimelineEntries,
+  type CollectedTimeline,
+  type TimelinePageLike,
+} from "./client/card";
 
-/** How many recent timeline entries to carry into the new session. */
-const CONTEXT_LIMIT = 200;
-/** How long to wait for the new agent's composer to become addressable. */
-const COMPOSER_WAIT_MS = 5000;
+const COMPOSER_WAIT_MS = 5_000;
 const COMPOSER_POLL_MS = 250;
 
-const PREFILL_HEADER =
-  "以下是从上一个会话交接过来的上下文。请基于它继续，不必逐条复述。";
+/** One handoff at a time, across every pill instance. */
+let inFlight = false;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export default function contribute(client: PluginClientContext) {
   const { paseo } = client;
 
-  async function buildTranscript(agentId: string): Promise<string> {
-    const page = await paseo.agents.ref(agentId).timeline.refetch({
-      direction: "tail",
-      limit: CONTEXT_LIMIT,
-      projection: "canonical",
+  async function fetchEntries(agentId: string): Promise<CollectedTimeline> {
+    const handle = paseo.agents.ref(agentId);
+    return collectTimelineEntries(async (options) => {
+      const page = await handle.timeline.refetch(options);
+      return page as unknown as TimelinePageLike;
     });
-    const blocks: string[] = [];
-    for (const entry of page.entries) {
-      const { item } = entry;
-      if (item.type === "user_message" && item.text.trim()) {
-        blocks.push(`【用户】\n${item.text.trim()}`);
-      } else if (item.type === "assistant_message" && item.text.trim()) {
-        blocks.push(`【助手】\n${item.text.trim()}`);
-      }
-    }
-    return blocks.join("\n\n");
   }
 
   async function waitForComposer(agentId: string) {
@@ -51,10 +45,12 @@ export default function contribute(client: PluginClientContext) {
     if (!refreshed) throw new Error("找不到当前会话，无法 Handoff。");
     const source = refreshed.agent;
 
-    const transcript = await buildTranscript(sourceAgentId);
+    const entries = await fetchEntries(sourceAgentId);
+    const { card } = buildHandoffCard(sourceAgentId, entries);
 
     const provider = source.model ? `${source.provider}/${source.model}` : source.provider;
-    const title = `Handoff · ${source.title?.trim() || "未命名会话"}`;
+    const baseTitle = (source.title?.trim() || "未命名会话").replace(/^Handoff\s*·\s*/i, "");
+    const title = `Handoff · ${baseTitle}`;
 
     const created = await paseo.workspaces.ref(workspaceId).agents.create({
       config: {
@@ -63,10 +59,9 @@ export default function contribute(client: PluginClientContext) {
         ...(source.thinkingOptionId ? { thinkingOptionId: source.thinkingOptionId } : {}),
       },
       title,
-      ...(transcript ? { prompt: `${PREFILL_HEADER}\n\n${transcript}` } : {}),
+      prompt: card,
     });
 
-    // The handoff prompt is already sent; take the user to the new session.
     const composer = await waitForComposer(created.id);
     if (composer) {
       await composer.focus().catch(() => undefined);
@@ -74,13 +69,38 @@ export default function contribute(client: PluginClientContext) {
   }
 
   function HandoffPill({ agentId, workspaceId }: PluginComposerPillItemProps) {
+    const [phase, setPhase] = useState<"idle" | "busy" | "error">("idle");
+    const [errorText, setErrorText] = useState<string | null>(null);
     if (!workspaceId || !agentId) return null;
+
+    const label = phase === "busy" ? "交接中…" : phase === "error" ? "交接失败" : "Handoff";
+    const title =
+      phase === "error" && errorText
+        ? errorText
+        : "把本会话的对话按时间顺序交接给新会话；上一代交接卡整条丢弃";
+
     return (
       <ComposerPill
         icon="GitFork"
-        label="Handoff"
-        title="把当前会话连同上下文分叉到一个新会话"
-        onPress={() => handoff(agentId, workspaceId)}
+        label={label}
+        title={title}
+        disabled={phase === "busy"}
+        onPress={async () => {
+          if (inFlight) return;
+          inFlight = true;
+          setPhase("busy");
+          setErrorText(null);
+          try {
+            await handoff(agentId, workspaceId);
+            setPhase("idle");
+          } catch (error) {
+            setErrorText(error instanceof Error ? error.message : String(error));
+            setPhase("error");
+            setTimeout(() => setPhase("idle"), 5_000);
+          } finally {
+            inFlight = false;
+          }
+        }}
       />
     );
   }
