@@ -2,6 +2,12 @@
   "name": "paseo-handoff",
   "private": true,
   "version": "0.3.0",
+  "description": "Paseo plugin: fork the current agent session into a new one with the full transcript pre-filled.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fly8848/paseo-handoff.git"
+  },
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
@@ -11,7 +17,8 @@
     "client/"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc client/card.ts --outDir .tmp-test --target es2022 --module esnext --skipLibCheck && node --test tests/"
   },
   "devDependencies": {
     "@getpaseo/plugin": "0.20.2",
