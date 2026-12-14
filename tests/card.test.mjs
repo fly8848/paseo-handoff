@@ -42,12 +42,15 @@ test("dedupes entries that appear on two pages", async () => {
 
 test("stops at the page guard instead of looping forever", async () => {
   let calls = 0;
-  const result = await collectTimelineEntries(async () => {
+  const limits = [];
+  const result = await collectTimelineEntries(async (options) => {
     calls += 1;
+    limits.push(options.limit);
     return { entries: [entry("user_message", `m${calls}`, calls, calls)], hasOlder: true, startCursor: { epoch: "e", seq: calls } };
   });
 
   assert.equal(calls, 40);
+  assert.equal(limits[0], 200);
   assert.equal(result.reachedStart, false);
 });
 

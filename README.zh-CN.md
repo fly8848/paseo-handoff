@@ -21,7 +21,7 @@
 
 ## 安装
 
-需要 Paseo `>= 0.20.2`。
+需要 Paseo `>= 0.20.2`（桌面应用，已自带 `paseo` CLI）。
 
 ```sh
 paseo plugin install https://github.com/fly8848/paseo-handoff
@@ -57,9 +57,10 @@ client/card.ts      纯函数：分页 timeline、渲染卡片
 tests/              client/card.ts 的 node:test 覆盖
 ```
 
-`client/card.ts` 不依赖 React，也不 import Paseo，所以可以离线测试：
+`client/card.ts` 不依赖 React，也不 import Paseo，所以可以离线测试。需要 Node 20 或更新版本，先装一次依赖：
 
 ```sh
+npm ci          # 安装 devDependencies：TypeScript、React 类型
 npm test        # 编译 card.ts，然后 8 个测试
 npm run typecheck
 ```

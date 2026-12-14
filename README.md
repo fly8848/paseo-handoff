@@ -21,7 +21,7 @@ The card is deliberately boring: user and assistant text in order, nothing else.
 
 ## Install
 
-Requires Paseo `>= 0.20.2`.
+Requires Paseo `>= 0.20.2` (desktop app; the `paseo` CLI is bundled with it).
 
 ```sh
 paseo plugin install https://github.com/fly8848/paseo-handoff
@@ -57,9 +57,10 @@ client/card.ts      pure functions: paginate the timeline, render the card
 tests/              node:test coverage for client/card.ts
 ```
 
-`client/card.ts` has no React and no Paseo imports, so it is tested offline:
+`client/card.ts` has no React and no Paseo imports, so it is tested offline. Node 20 or newer, then install dependencies once:
 
 ```sh
+npm ci          # devDependencies: TypeScript, React types
 npm test        # compiles card.ts, then 8 tests
 npm run typecheck
 ```
