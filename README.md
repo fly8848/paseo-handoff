@@ -1,5 +1,7 @@
 # Handoff
 
+English | [中文](README.zh-CN.md)
+
 A Paseo plugin that forks the session you're in into a **new visible session** with the whole conversation already in the box.
 
 Summaries lose the thing you needed — the constraint you mentioned once, the error you pasted, the reason you rejected the first approach. Handoff carries the transcript instead, so the next agent starts where the last one stopped, not where a summary said it stopped.
